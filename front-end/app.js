@@ -413,8 +413,30 @@ const App = (() => {
         const target = btn.dataset.tab;
         buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
         panels.forEach((p) => p.classList.toggle("is-active", p.id === `tab-${target}`));
+        UI.setActiveViewTitle(btn.dataset.title || btn.textContent.trim());
+        UI.setSidebarOpen(false);
       });
     });
+  }
+
+  function setupSidebar() {
+    const menuBtn = document.getElementById("btn-menu-toggle");
+    const closeBtn = document.getElementById("btn-sidebar-close");
+    const backdrop = document.getElementById("sidebar-backdrop");
+
+    if (menuBtn) {
+      menuBtn.addEventListener("click", () => {
+        const sidebar = document.getElementById("sidebar");
+        const willOpen = sidebar ? !sidebar.classList.contains("is-open") : true;
+        UI.setSidebarOpen(willOpen);
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => UI.setSidebarOpen(false));
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", () => UI.setSidebarOpen(false));
+    }
   }
 
   const THEME_STORAGE_KEY = "gestion_academica_theme";
@@ -434,6 +456,7 @@ const App = (() => {
 
   function bindEvents() {
     setupTabs();
+    setupSidebar();
 
     document.getElementById("btn-theme-toggle").addEventListener("click", handleToggleTheme);
     document.getElementById("btn-refresh-all").addEventListener("click", loadAllData);

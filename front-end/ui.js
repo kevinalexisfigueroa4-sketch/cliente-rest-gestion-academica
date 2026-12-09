@@ -210,13 +210,13 @@ const UI = (() => {
 
         return `
           <tr>
-            <td><strong>${escapeHtml(aprendiz.documento)}</strong></td>
-            <td>${escapeHtml(getFullName(aprendiz))}</td>
-            <td>${escapeHtml(aprendiz.ciudad)}</td>
-            <td>
+            <td data-label="Documento"><strong>${escapeHtml(aprendiz.documento)}</strong></td>
+            <td data-label="Nombre completo">${escapeHtml(getFullName(aprendiz))}</td>
+            <td data-label="Ciudad">${escapeHtml(aprendiz.ciudad)}</td>
+            <td data-label="Estado actual">
               <span class="status-badge ${badgeClass}">${escapeHtml(aprendiz.estado)}</span>
             </td>
-            <td class="col-actions">
+            <td data-label="Acciones" class="col-actions">
               <div class="action-group">
                 <button
                   class="btn btn--secondary btn--sm"
@@ -283,11 +283,11 @@ const UI = (() => {
 
           return `
             <tr>
-              <td><strong>${escapeHtml(curso.nombre)}</strong></td>
-              <td>${escapeHtml(curso.descripcion)}</td>
-              <td>${escapeHtml(instructor ? getFullName(instructor) : "Por definir")}</td>
-              <td><strong>${escapeHtml(curso.horas)} horas</strong></td>
-              <td><span class="status-badge status-badge--active">${escapeHtml(curso.estado || "Disponible")}</span></td>
+              <td data-label="Curso"><strong>${escapeHtml(curso.nombre)}</strong></td>
+              <td data-label="Descripción">${escapeHtml(curso.descripcion)}</td>
+              <td data-label="Instructor">${escapeHtml(instructor ? getFullName(instructor) : "Por definir")}</td>
+              <td data-label="Intensidad horaria"><strong>${escapeHtml(curso.horas)} horas</strong></td>
+              <td data-label="Estado"><span class="status-badge status-badge--active">${escapeHtml(curso.estado || "Disponible")}</span></td>
             </tr>
           `;
         })
@@ -343,11 +343,11 @@ const UI = (() => {
 
         return `
           <tr>
-            <td>#${escapeHtml(m.id)}</td>
-            <td>${escapeHtml(aprendiz ? getFullName(aprendiz) : `Aprendiz #${m.aprendizId}`)}</td>
-            <td>${escapeHtml(curso ? curso.nombre : `Curso #${m.cursoId}`)}</td>
-            <td>${escapeHtml(m.fechaMatricula)}</td>
-            <td><span class="status-badge ${estadoBadge}">${escapeHtml(m.estado || "Matriculado")}</span></td>
+            <td data-label="ID">#${escapeHtml(m.id)}</td>
+            <td data-label="Aprendiz">${escapeHtml(aprendiz ? getFullName(aprendiz) : `Aprendiz #${m.aprendizId}`)}</td>
+            <td data-label="Curso">${escapeHtml(curso ? curso.nombre : `Curso #${m.cursoId}`)}</td>
+            <td data-label="Fecha">${escapeHtml(m.fechaMatricula)}</td>
+            <td data-label="Estado"><span class="status-badge ${estadoBadge}">${escapeHtml(m.estado || "Matriculado")}</span></td>
           </tr>
         `;
       })
@@ -376,21 +376,21 @@ const UI = (() => {
 
         return `
           <tr class="${isLow ? "row--grade-low" : ""}">
-            <td>#${escapeHtml(cal.matriculaId)}</td>
-            <td><strong>${escapeHtml(aprendiz ? getFullName(aprendiz) : "Sin aprendiz")}</strong></td>
-            <td>${escapeHtml(curso ? curso.nombre : "Sin curso")}</td>
-            <td>
+            <td data-label="Matrícula">#${escapeHtml(cal.matriculaId)}</td>
+            <td data-label="Aprendiz"><strong>${escapeHtml(aprendiz ? getFullName(aprendiz) : "Sin aprendiz")}</strong></td>
+            <td data-label="Curso">${escapeHtml(curso ? curso.nombre : "Sin curso")}</td>
+            <td data-label="Nota">
               <span class="grade-value ${isLow ? "grade-value--low" : "grade-value--ok"}">
                 ${notaNum.toFixed(1)}
               </span>
             </td>
-            <td>
+            <td data-label="Resultado">
               <span class="grade-tag ${isLow ? "grade-tag--low" : "grade-tag--ok"}">
                 ${isLow ? "Bajo rendimiento (< 3.0)" : "Aprobado"}
               </span>
             </td>
-            <td>${escapeHtml(cal.observacion || "-")}</td>
-            <td>${escapeHtml(cal.fecha || "-")}</td>
+            <td data-label="Observación">${escapeHtml(cal.observacion || "-")}</td>
+            <td data-label="Fecha">${escapeHtml(cal.fecha || "-")}</td>
           </tr>
         `;
       })
@@ -428,6 +428,23 @@ const UI = (() => {
     `;
   }
 
+  function setActiveViewTitle(title) {
+    const el = document.getElementById("current-view-title");
+    if (el && title) {
+      el.textContent = title;
+    }
+  }
+
+  function setSidebarOpen(isOpen) {
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const menuBtn = document.getElementById("btn-menu-toggle");
+
+    if (sidebar) sidebar.classList.toggle("is-open", isOpen);
+    if (backdrop) backdrop.classList.toggle("hidden", !isOpen);
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", String(isOpen));
+  }
+
   function openDeleteModal(aprendiz) {
     const modal = document.getElementById("delete-modal");
     const msg = document.getElementById("delete-modal-message");
@@ -457,6 +474,8 @@ const UI = (() => {
     renderMatriculas,
     renderCalificaciones,
     renderError404Result,
+    setActiveViewTitle,
+    setSidebarOpen,
     openDeleteModal,
     closeDeleteModal
   };
