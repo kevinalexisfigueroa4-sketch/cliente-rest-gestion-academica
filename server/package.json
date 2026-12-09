@@ -1,0 +1,12 @@
+{
+  "name": "sistema-servidor",
+  "version": "1.0.0",
+  "description": "Servidor REST local con json-server para el Sistema de Gestión Académica",
+  "scripts": {
+    "start": "json-server --watch db.json --port 3000",
+    "start:static": "json-server --watch db.json --port 3000 --static ../front-end"
+  },
+  "dependencies": {
+    "json-server": "^0.17.4"
+  }
+}
