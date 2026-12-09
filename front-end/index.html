@@ -27,7 +27,10 @@
 
       <nav class="sidebar__nav" aria-label="Módulos del sistema">
         <span class="sidebar__section-label">Navegación</span>
-        <button class="tab-btn is-active" data-tab="aprendices" data-title="Gestión de Aprendices" type="button">
+        <button class="tab-btn is-active" data-tab="inicio" data-title="Inicio" type="button">
+          Inicio
+        </button>
+        <button class="tab-btn" data-tab="aprendices" data-title="Gestión de Aprendices" type="button">
           Gestión de Aprendices
         </button>
         <button class="tab-btn" data-tab="oferta" data-title="Oferta Académica" type="button">
@@ -60,7 +63,7 @@
             <button id="btn-menu-toggle" class="icon-btn topbar__menu-btn" type="button" aria-label="Mostrar menú lateral" aria-expanded="false" title="Mostrar menú">
               ☰
             </button>
-            <h2 id="current-view-title" class="topbar__view-title">Gestión de Aprendices</h2>
+            <h2 id="current-view-title" class="topbar__view-title">Inicio</h2>
           </div>
 
           <div class="topbar__actions">
@@ -86,32 +89,46 @@
       </header>
 
       <main class="main-layout">
-    <!-- Resumen de métricas -->
-    <section class="stats-grid" aria-label="Resumen general">
-      <article class="stat-card">
-        <span class="stat-card__label">Aprendices</span>
-        <strong id="stat-aprendices" class="stat-card__value">0</strong>
-        <span id="stat-aprendices-sub" class="stat-card__sub">0 activos</span>
-      </article>
-      <article class="stat-card">
-        <span class="stat-card__label">Oferta Académica</span>
-        <strong id="stat-cursos" class="stat-card__value">0</strong>
-        <span id="stat-programas-sub" class="stat-card__sub">0 programas</span>
-      </article>
-      <article class="stat-card">
-        <span class="stat-card__label">Matrículas</span>
-        <strong id="stat-matriculas" class="stat-card__value">0</strong>
-        <span class="stat-card__sub">Registros en db.json</span>
-      </article>
-      <article class="stat-card stat-card--alert">
-        <span class="stat-card__label">Notas &lt; 3.0</span>
-        <strong id="stat-notas-bajas" class="stat-card__value">0</strong>
-        <span id="stat-notas-sub" class="stat-card__sub">de 0 calificaciones</span>
-      </article>
+    <!-- MÓDULO 0: INICIO (Resumen interactivo con acceso directo a cada módulo) -->
+    <section id="tab-inicio" class="tab-panel is-active">
+      <div class="welcome-header">
+        <h2>Resumen General</h2>
+        <p>Selecciona cualquiera de los módulos para consultar o administrar su información.</p>
+      </div>
+
+      <section class="stats-grid" aria-label="Resumen general interactivo">
+        <button class="stat-card stat-card--interactive" type="button" data-go-tab="aprendices">
+          <span class="stat-card__label">Aprendices</span>
+          <strong id="stat-aprendices" class="stat-card__value">0</strong>
+          <span id="stat-aprendices-sub" class="stat-card__sub">0 activos</span>
+          <span class="stat-card__cta">Abrir gestión →</span>
+        </button>
+
+        <button class="stat-card stat-card--interactive" type="button" data-go-tab="oferta">
+          <span class="stat-card__label">Oferta Académica</span>
+          <strong id="stat-cursos" class="stat-card__value">0</strong>
+          <span id="stat-programas-sub" class="stat-card__sub">0 programas</span>
+          <span class="stat-card__cta">Ver programas y cursos →</span>
+        </button>
+
+        <button class="stat-card stat-card--interactive" type="button" data-go-tab="matriculas">
+          <span class="stat-card__label">Matrículas</span>
+          <strong id="stat-matriculas" class="stat-card__value">0</strong>
+          <span class="stat-card__sub">Registros en db.json</span>
+          <span class="stat-card__cta">Gestionar matrículas →</span>
+        </button>
+
+        <button class="stat-card stat-card--interactive stat-card--alert" type="button" data-go-tab="calificaciones">
+          <span class="stat-card__label">Notas &lt; 3.0</span>
+          <strong id="stat-notas-bajas" class="stat-card__value">0</strong>
+          <span id="stat-notas-sub" class="stat-card__sub">de 0 calificaciones</span>
+          <span class="stat-card__cta">Revisar historial →</span>
+        </button>
+      </section>
     </section>
 
     <!-- MÓDULO 1: GESTIÓN DE APRENDICES (GET, POST, PATCH, DELETE) -->
-    <section id="tab-aprendices" class="tab-panel is-active">
+    <section id="tab-aprendices" class="tab-panel">
       <article class="card">
         <div class="card__header">
           <div>

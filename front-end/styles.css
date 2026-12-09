@@ -663,6 +663,50 @@ body.sidebar-collapsed .topbar__menu-btn {
   color: #fff;
 }
 
+/* Inicio y Tarjetas Interactivas */
+.welcome-header {
+  margin-bottom: 18px;
+}
+
+.welcome-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.welcome-header p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.stat-card--interactive {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stat-card--interactive:hover {
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card--interactive.stat-card--alert:hover {
+  border-color: var(--danger);
+}
+
+.stat-card__cta {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.stat-card--alert .stat-card__cta {
+  color: var(--danger);
+}
+
 /* Stats Grid */
 .stats-grid {
   display: grid;

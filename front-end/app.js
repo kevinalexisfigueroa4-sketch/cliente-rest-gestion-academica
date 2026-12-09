@@ -400,20 +400,30 @@ const App = (() => {
     UI.renderError404Result(res);
   }
 
-  function setupTabs() {
+  function navigateToTab(target) {
     const buttons = document.querySelectorAll(".tab-btn");
     const panels = document.querySelectorAll(".tab-panel");
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${target}"]`);
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
-        panels.forEach((p) => p.classList.toggle("is-active", p.id === `tab-${target}`));
-        UI.setActiveViewTitle(btn.dataset.title || btn.textContent.trim());
-        if (window.innerWidth <= 960) {
-          UI.setSidebarOpen(false);
-        }
-      });
+    buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.tab === target));
+    panels.forEach((p) => p.classList.toggle("is-active", p.id === `tab-${target}`));
+
+    if (targetBtn) {
+      UI.setActiveViewTitle(targetBtn.dataset.title || targetBtn.textContent.trim());
+    }
+    if (window.innerWidth <= 960) {
+      UI.setSidebarOpen(false);
+    }
+  }
+
+  function setupTabs() {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => navigateToTab(btn.dataset.tab));
+    });
+
+    // Tarjetas interactivas del apartado de Inicio
+    document.querySelectorAll("[data-go-tab]").forEach((card) => {
+      card.addEventListener("click", () => navigateToTab(card.dataset.goTab));
     });
   }
 
