@@ -6,6 +6,7 @@
 const UI = (() => {
   const MAX_LOGS = 25;
   const httpLogs = [];
+  let toastTimer = null;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -51,6 +52,15 @@ const UI = (() => {
     }
   }
 
+  function hideHttpToast() {
+    const toast = document.getElementById("http-feedback-banner");
+    if (toast) toast.classList.add("hidden");
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  }
+
   function showHttpFeedback(res, customMessage) {
     const banner = document.getElementById("http-feedback-banner");
     const badge = document.getElementById("http-feedback-badge");
@@ -58,7 +68,7 @@ const UI = (() => {
     const message = document.getElementById("http-feedback-message");
     const meta = document.getElementById("http-feedback-meta");
 
-    banner.className = "http-banner";
+    banner.className = "http-toast";
     badge.className = "http-badge";
 
     let variant = "info";
@@ -66,33 +76,38 @@ const UI = (() => {
 
     if (res.networkError) {
       variant = "error";
-      title.textContent = "Error de conexión con el servidor";
+      title.textContent = "Sin conexión con el servidor";
       message.textContent =
         customMessage ||
-        "No se pudo conectar con http://localhost:3000. Verifique que json-server esté en ejecución.";
+        "No se pudo conectar con http://localhost:3000. Verifique que json-server esté activo.";
     } else if (res.status === 201) {
       variant = "created";
-      title.textContent = "Recurso creado correctamente (201 Created)";
-      message.textContent = customMessage || "El nuevo registro fue persistido en server/db.json.";
+      title.textContent = "Registro creado (201 Created)";
+      message.textContent = customMessage || "Guardado en server/db.json.";
     } else if (res.status >= 200 && res.status < 300) {
       variant = "success";
       title.textContent = `Operación exitosa (${res.status} ${res.statusText})`;
-      message.textContent = customMessage || "Petición procesada correctamente por el servidor.";
+      message.textContent = customMessage || "Petición procesada correctamente.";
     } else if (res.status === 404) {
       variant = "warning";
-      title.textContent = "Recurso no encontrado (404 Not Found)";
+      title.textContent = "No encontrado (404 Not Found)";
       message.textContent =
-        customMessage || `El recurso solicitado (${res.endpoint}) no existe en el servidor.`;
+        customMessage || `El recurso ${res.endpoint} no existe.`;
     } else {
       variant = "error";
       title.textContent = `Error HTTP (${res.status} ${res.statusText})`;
-      message.textContent = customMessage || "Ocurrió un error al procesar la solicitud.";
+      message.textContent = customMessage || "Error al procesar la solicitud.";
     }
 
     banner.classList.add(`http-banner--${variant}`);
     badge.classList.add(`http-badge--${variant}`);
     badge.textContent = statusCodeText;
     meta.textContent = `${res.method} ${res.endpoint} • ${res.timestamp}`;
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      banner.classList.add("hidden");
+    }, 5500);
 
     addHttpLog({
       method: res.method,
@@ -101,6 +116,16 @@ const UI = (() => {
       variant,
       timestamp: res.timestamp
     });
+  }
+
+  function setAprendizFormOpen(isOpen) {
+    const panel = document.getElementById("aprendiz-form-panel");
+    const btn = document.getElementById("btn-toggle-aprendiz-form");
+    if (panel) panel.classList.toggle("hidden", !isOpen);
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+      btn.textContent = isOpen ? "− Ocultar formulario" : "+ Añadir aprendiz";
+    }
   }
 
   function addHttpLog(entry) {
@@ -462,6 +487,8 @@ const UI = (() => {
     setTheme,
     setServerStatus,
     showHttpFeedback,
+    hideHttpToast,
+    setAprendizFormOpen,
     clearHttpLogs,
     showInlineAlert,
     hideInlineAlert,

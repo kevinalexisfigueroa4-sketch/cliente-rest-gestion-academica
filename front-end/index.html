@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistema de Gestión Académica — Cliente REST</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='14'>GA</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2315803d'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='14'>GA</text></svg>" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -97,18 +97,6 @@
       </header>
 
       <main class="main-layout">
-    <!-- Retroalimentación dinámica de protocolo HTTP (Fase 3) -->
-    <section id="http-feedback-banner" class="http-banner http-banner--info" role="status" aria-live="polite">
-      <div class="http-banner__content">
-        <span id="http-feedback-badge" class="http-badge http-badge--info">HTTP</span>
-        <div>
-          <strong id="http-feedback-title">Listo para operar</strong>
-          <p id="http-feedback-message">Conectando con la API REST en http://localhost:3000...</p>
-        </div>
-      </div>
-      <span id="http-feedback-meta" class="http-banner__meta"></span>
-    </section>
-
     <!-- Resumen de métricas -->
     <section class="stats-grid" aria-label="Resumen general">
       <article class="stat-card">
@@ -135,37 +123,56 @@
 
     <!-- MÓDULO 1: GESTIÓN DE APRENDICES (GET, POST, PATCH, DELETE) -->
     <section id="tab-aprendices" class="tab-panel is-active">
-      <div class="module-grid module-grid--aprendices">
-        <!-- Formulario Registro de Aprendices (POST) -->
-        <article class="card">
-          <div class="card__header">
-            <h2>Registrar Aprendiz</h2>
-            <span class="method-tag method-tag--post">POST /aprendices</span>
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <h2>Listado de Aprendices</h2>
+            <p class="card__subtitle">Consulta, registro desplegable, cambio de estado y eliminación con confirmación.</p>
           </div>
-          <p class="card__description">
-            Valida automáticamente que el número de documento no esté duplicado antes de enviar la petición al servidor.
-          </p>
+          <div class="card__header-actions">
+            <button
+              id="btn-toggle-aprendiz-form"
+              class="btn btn--primary btn--sm"
+              type="button"
+              aria-expanded="false"
+              aria-controls="aprendiz-form-panel"
+            >
+              + Añadir aprendiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Menú/panel desplegable para registrar un aprendiz (POST) -->
+        <div id="aprendiz-form-panel" class="collapsible-panel hidden">
+          <div class="collapsible-panel__header">
+            <div>
+              <h3>Nuevo Aprendiz</h3>
+              <p class="card__subtitle">Valida campos y documento único antes de enviar <code>POST /aprendices</code>.</p>
+            </div>
+            <button id="btn-close-aprendiz-form" class="icon-btn icon-btn--sm" type="button" aria-label="Cerrar formulario">
+              ✕
+            </button>
+          </div>
 
           <div id="aprendiz-form-alert" class="inline-alert hidden" role="alert"></div>
 
-          <form id="form-aprendiz" class="form" novalidate>
+          <form id="form-aprendiz" class="form form--grid" novalidate>
             <div class="form__group">
               <label for="aprendiz-documento">Número de documento *</label>
               <input id="aprendiz-documento" name="documento" type="text" inputmode="numeric" placeholder="Ej. 1009876543" required />
               <span class="field-error" data-error-for="aprendiz-documento"></span>
             </div>
 
-            <div class="form__row">
-              <div class="form__group">
-                <label for="aprendiz-nombres">Nombres *</label>
-                <input id="aprendiz-nombres" name="nombres" type="text" placeholder="Ej. Laura Sofía" required />
-                <span class="field-error" data-error-for="aprendiz-nombres"></span>
-              </div>
-              <div class="form__group">
-                <label for="aprendiz-apellidos">Apellidos *</label>
-                <input id="aprendiz-apellidos" name="apellidos" type="text" placeholder="Ej. Castro Cerón" required />
-                <span class="field-error" data-error-for="aprendiz-apellidos"></span>
-              </div>
+            <div class="form__group">
+              <label for="aprendiz-nombres">Nombres *</label>
+              <input id="aprendiz-nombres" name="nombres" type="text" placeholder="Ej. Laura Sofía" required />
+              <span class="field-error" data-error-for="aprendiz-nombres"></span>
+            </div>
+
+            <div class="form__group">
+              <label for="aprendiz-apellidos">Apellidos *</label>
+              <input id="aprendiz-apellidos" name="apellidos" type="text" placeholder="Ej. Castro Cerón" required />
+              <span class="field-error" data-error-for="aprendiz-apellidos"></span>
             </div>
 
             <div class="form__group">
@@ -174,85 +181,69 @@
               <span class="field-error" data-error-for="aprendiz-correo"></span>
             </div>
 
-            <div class="form__row">
-              <div class="form__group">
-                <label for="aprendiz-telefono">Teléfono *</label>
-                <input id="aprendiz-telefono" name="telefono" type="tel" inputmode="numeric" placeholder="Ej. 3001112233" required />
-                <span class="field-error" data-error-for="aprendiz-telefono"></span>
-              </div>
-              <div class="form__group">
-                <label for="aprendiz-fecha">Fecha de nacimiento *</label>
-                <input id="aprendiz-fecha" name="fechaNacimiento" type="date" required />
-                <span class="field-error" data-error-for="aprendiz-fecha"></span>
-              </div>
+            <div class="form__group">
+              <label for="aprendiz-telefono">Teléfono *</label>
+              <input id="aprendiz-telefono" name="telefono" type="tel" inputmode="numeric" placeholder="Ej. 3001112233" required />
+              <span class="field-error" data-error-for="aprendiz-telefono"></span>
             </div>
 
-            <div class="form__row">
-              <div class="form__group">
-                <label for="aprendiz-ciudad">Ciudad *</label>
-                <input id="aprendiz-ciudad" name="ciudad" type="text" placeholder="Ej. Neiva" required />
-                <span class="field-error" data-error-for="aprendiz-ciudad"></span>
-              </div>
-              <div class="form__group">
-                <label for="aprendiz-estado">Estado inicial *</label>
-                <select id="aprendiz-estado" name="estado" required>
-                  <option value="Activo" selected>Activo</option>
-                  <option value="Inactivo">Inactivo</option>
-                </select>
-                <span class="field-error" data-error-for="aprendiz-estado"></span>
-              </div>
+            <div class="form__group">
+              <label for="aprendiz-fecha">Fecha de nacimiento *</label>
+              <input id="aprendiz-fecha" name="fechaNacimiento" type="date" required />
+              <span class="field-error" data-error-for="aprendiz-fecha"></span>
             </div>
 
-            <button class="btn btn--primary btn--full" type="submit">
-              Registrar aprendiz
-            </button>
+            <div class="form__group">
+              <label for="aprendiz-ciudad">Ciudad *</label>
+              <input id="aprendiz-ciudad" name="ciudad" type="text" placeholder="Ej. Neiva" required />
+              <span class="field-error" data-error-for="aprendiz-ciudad"></span>
+            </div>
+
+            <div class="form__group">
+              <label for="aprendiz-estado">Estado inicial *</label>
+              <select id="aprendiz-estado" name="estado" required>
+                <option value="Activo" selected>Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+              <span class="field-error" data-error-for="aprendiz-estado"></span>
+            </div>
+
+            <div class="form__actions">
+              <button id="btn-cancel-aprendiz-form" class="btn btn--secondary" type="button">Cancelar</button>
+              <button class="btn btn--primary" type="submit">Guardar aprendiz</button>
+            </div>
           </form>
-        </article>
+        </div>
 
-        <!-- Listado de Aprendices (GET, PATCH, DELETE) -->
-        <article class="card">
-          <div class="card__header">
-            <div>
-              <h2>Listado de Aprendices</h2>
-              <p class="card__subtitle">Consulta, actualización de estado y eliminación con confirmación.</p>
-            </div>
-            <div class="method-tags">
-              <span class="method-tag method-tag--get">GET</span>
-              <span class="method-tag method-tag--patch">PATCH</span>
-              <span class="method-tag method-tag--delete">DELETE</span>
-            </div>
-          </div>
+        <div class="table-toolbar">
+          <input
+            id="search-aprendices"
+            class="search-input"
+            type="search"
+            placeholder="Buscar por documento, nombre o ciudad..."
+            aria-label="Buscar aprendices"
+          />
+        </div>
 
-          <div class="table-toolbar">
-            <input
-              id="search-aprendices"
-              class="search-input"
-              type="search"
-              placeholder="Buscar por documento, nombre o ciudad..."
-              aria-label="Buscar aprendices"
-            />
-          </div>
-
-          <div class="table-wrapper">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Documento</th>
-                  <th>Nombre completo</th>
-                  <th>Ciudad</th>
-                  <th>Estado actual</th>
-                  <th class="col-actions">Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-aprendices">
-                <tr>
-                  <td colspan="5" class="empty-cell">Cargando aprendices...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-      </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Nombre completo</th>
+                <th>Ciudad</th>
+                <th>Estado actual</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-aprendices">
+              <tr>
+                <td colspan="5" class="empty-cell">Cargando aprendices...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
     </section>
 
     <!-- MÓDULO 2: OFERTA ACADÉMICA (GET programas, cursos, instructores) -->
@@ -472,6 +463,17 @@
       </main>
     </div>
   </div>
+
+  <!-- Notificación flotante discreta de estado HTTP en esquina inferior derecha -->
+  <aside id="http-feedback-banner" class="http-toast http-banner--info hidden" role="status" aria-live="polite">
+    <div class="http-toast__top">
+      <span id="http-feedback-badge" class="http-badge http-badge--info">HTTP</span>
+      <strong id="http-feedback-title" class="http-toast__title">Listo</strong>
+      <button id="btn-close-toast" class="http-toast__close" type="button" aria-label="Cerrar notificación">✕</button>
+    </div>
+    <p id="http-feedback-message" class="http-toast__message"></p>
+    <span id="http-feedback-meta" class="http-toast__meta"></span>
+  </aside>
 
   <!-- Modal de confirmación para eliminación (DELETE) -->
   <div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">

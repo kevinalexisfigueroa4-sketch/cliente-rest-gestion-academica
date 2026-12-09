@@ -239,11 +239,9 @@ const App = (() => {
       state.aprendices.push(createRes.data);
       syncViews();
       form.reset();
-      UI.showInlineAlert(
-        "aprendiz-form-alert",
-        `Aprendiz registrado correctamente (HTTP ${createRes.status} ${createRes.statusText}).`,
-        "success"
-      );
+      UI.clearFormErrors(form);
+      UI.hideInlineAlert("aprendiz-form-alert");
+      UI.setAprendizFormOpen(false);
     }
   }
 
@@ -460,7 +458,35 @@ const App = (() => {
 
     document.getElementById("btn-theme-toggle").addEventListener("click", handleToggleTheme);
     document.getElementById("btn-refresh-all").addEventListener("click", loadAllData);
-    document.getElementById("form-aprendiz").addEventListener("submit", handleCreateAprendiz);
+    document.getElementById("btn-close-toast").addEventListener("click", UI.hideHttpToast);
+
+    // Menú/panel desplegable para añadir aprendiz
+    const btnToggleAprendiz = document.getElementById("btn-toggle-aprendiz-form");
+    const btnCloseAprendiz = document.getElementById("btn-close-aprendiz-form");
+    const btnCancelAprendiz = document.getElementById("btn-cancel-aprendiz-form");
+    const formAprendiz = document.getElementById("form-aprendiz");
+
+    if (btnToggleAprendiz) {
+      btnToggleAprendiz.addEventListener("click", () => {
+        const panel = document.getElementById("aprendiz-form-panel");
+        const willOpen = panel ? panel.classList.contains("hidden") : true;
+        UI.setAprendizFormOpen(willOpen);
+        if (willOpen) {
+          document.getElementById("aprendiz-documento")?.focus();
+        }
+      });
+    }
+
+    [btnCloseAprendiz, btnCancelAprendiz].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        UI.setAprendizFormOpen(false);
+        UI.hideInlineAlert("aprendiz-form-alert");
+        UI.clearFormErrors(formAprendiz);
+      });
+    });
+
+    formAprendiz.addEventListener("submit", handleCreateAprendiz);
     document.getElementById("form-matricula").addEventListener("submit", handleCreateMatricula);
     document.getElementById("form-test-404").addEventListener("submit", handleTest404);
     document.getElementById("btn-clear-logs").addEventListener("click", UI.clearHttpLogs);
