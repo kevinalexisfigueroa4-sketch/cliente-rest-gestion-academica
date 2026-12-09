@@ -86,11 +86,30 @@ Esto ejecutará `json-server --watch db.json --port 3000` y mostrará en consola
 
 ## 4. Evidencias de Ejecución Integral
 
-> *(Agregue aquí las capturas de pantalla antes de la entrega final para evidenciar el funcionamiento simultáneo del navegador, la consola de `json-server` y la persistencia en `server/db.json`.)*
+### 1. Apartado de Inicio y sincronización con `json-server` (`200 OK`)
+![Inicio y resumen interactivo](evidencias/inicio.png)
 
-1. **Cliente web + consola de `json-server` en ejecución simultánea (`200 OK` / `201 Created`)**:
-   - `![Evidencia ejecución integral](evidencias/ejecucion-integral.png)`
-2. **Validación de documento duplicado y operaciones `PATCH` / `DELETE`**:
-   - `![Evidencia CRUD aprendices](evidencias/crud-aprendices.png)`
-3. **Historial de calificaciones con resaltado de notas `< 3.0` y prueba controlada `404 Not Found`**:
-   - `![Evidencia notas y 404](evidencias/notas-y-404.png)`
+### 2. Gestión de Aprendices (`GET`, `POST` desplegable, `PATCH`, `DELETE`)
+![Gestión de aprendices](evidencias/crud-aprendices.png)
+
+### 3. Historial de Calificaciones con resaltado visual de notas `< 3.0`
+![Historial de notas](evidencias/historial-notas.png)
+
+### 4. Prueba controlada `404 Not Found` y monitor de peticiones HTTP en vivo
+![Protocolo HTTP y error 404](evidencias/protocolo-404.png)
+
+### 5. Registro de actividad en consola de `json-server` (Puerto `3000`)
+```text
+> json-server --watch db.json --port 3000 --static ../front-end
+
+GET /programas 200
+GET /aprendices 200
+GET /instructores 200
+GET /cursos 200
+GET /matriculas 200
+GET /calificaciones 200
+POST /aprendices 201
+PATCH /aprendices/5 200
+DELETE /aprendices/5 200
+GET /aprendices/999999 404
+```
