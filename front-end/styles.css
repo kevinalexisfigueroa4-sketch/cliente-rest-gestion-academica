@@ -35,10 +35,10 @@
 
 /* Tema Nocturno (Dark Mode) */
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-alt: #1e293b;
-  --border: #273449;
+  --bg: #090f1d;
+  --surface: #11192c;
+  --surface-alt: #182338;
+  --border: #24324a;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
 
@@ -59,8 +59,8 @@
   --danger-soft: rgba(239, 68, 68, 0.15);
   --danger-border: rgba(248, 113, 113, 0.35);
 
-  --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  --input-bg: #0f172a;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --input-bg: #0c1424;
   --row-hover: rgba(148, 163, 184, 0.08);
   --low-grade-bg: rgba(239, 68, 68, 0.16);
   --invalid-bg: rgba(239, 68, 68, 0.1);
@@ -138,7 +138,7 @@ html,
 body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -165,7 +165,7 @@ body {
   margin-top: 20px;
 }
 
-/* App Shell + Panel Lateral Izquierdo */
+/* App Shell + Panel Lateral Izquierdo Fijo */
 .app-shell {
   display: flex;
   min-height: 100vh;
@@ -176,7 +176,8 @@ body {
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(9, 15, 29, 0.6);
+  backdrop-filter: blur(2px);
   z-index: 35;
 }
 
@@ -187,11 +188,14 @@ body {
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
   height: 100vh;
   z-index: 40;
-  transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+  box-shadow: 2px 0 18px rgba(15, 23, 42, 0.05);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .sidebar__header {
@@ -199,7 +203,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 18px 16px;
+  padding: 20px 18px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -209,7 +213,7 @@ body {
 
 .sidebar__nav {
   flex: 1;
-  padding: 16px 12px;
+  padding: 18px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -217,66 +221,70 @@ body {
 }
 
 .sidebar__section-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.9px;
   color: var(--text-muted);
-  padding: 4px 10px 6px;
+  padding: 4px 12px 8px;
 }
 
 .sidebar__nav .tab-btn {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   text-align: left;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text);
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .sidebar__nav .tab-btn:hover {
   background: var(--surface-alt);
   color: var(--primary);
+  transform: translateX(2px);
 }
 
 .sidebar__nav .tab-btn.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #4f46e5);
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  transform: none;
 }
 
 .tab-btn__icon {
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1;
   flex-shrink: 0;
 }
 
 .sidebar__footer {
-  padding: 14px 16px;
+  padding: 16px;
   border-top: 1px solid var(--border);
 }
 
 .sidebar__api-info {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  border-radius: 10px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .sidebar__api-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
+  letter-spacing: 0.6px;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -289,6 +297,8 @@ body {
 
 .app-content {
   flex: 1;
+  margin-left: 268px;
+  width: calc(100% - 268px);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -296,11 +306,17 @@ body {
 
 /* Header */
 .topbar {
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 20;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(17, 25, 44, 0.86);
 }
 
 .topbar__inner {
@@ -553,16 +569,22 @@ body {
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 18px 20px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
 }
 
 .stat-card--alert {
-  border-left: 4px solid var(--danger);
+  border-top-color: var(--danger);
 }
 
 .stat-card__label {
@@ -1197,13 +1219,14 @@ body {
 }
 
 @media (max-width: 960px) {
+  .app-content {
+    margin-left: 0;
+    width: 100%;
+  }
+
   .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
     transform: translateX(-100%);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   }
 
   .sidebar.is-open {
@@ -1259,20 +1282,28 @@ body {
   }
 
   .data-table tbody tr {
-    background: var(--surface-alt);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
+    border-radius: 12px;
+    padding: 14px 16px;
     box-shadow: var(--shadow);
   }
 
   .data-table tbody tr:hover {
-    background: var(--surface-alt);
+    background: var(--surface);
   }
 
   .data-table tbody tr.row--grade-low {
+    background: var(--low-grade-bg) !important;
     border-left: 4px solid var(--danger);
     border-color: var(--danger-border);
+  }
+
+  .data-table tbody tr td:first-child {
+    padding-top: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.94rem;
   }
 
   .data-table tbody tr.row--grade-low td:first-child {
