@@ -481,6 +481,16 @@ const App = (() => {
       UI.renderAprendices(getFilteredAprendices());
     });
 
+    // Delegación para expandir/contraer tarjetas reducidas en vista móvil (<= 768px)
+    document.querySelectorAll(".data-table tbody").forEach((tbody) => {
+      tbody.addEventListener("click", (event) => {
+        if (event.target.closest("button, a, input, select")) return;
+        const row = event.target.closest("tr.expandable-row");
+        if (!row) return;
+        row.classList.toggle("is-expanded");
+      });
+    });
+
     // Delegación de eventos para acciones de la tabla de aprendices (PATCH y DELETE)
     document.getElementById("tbody-aprendices").addEventListener("click", (event) => {
       const btn = event.target.closest("button[data-action]");

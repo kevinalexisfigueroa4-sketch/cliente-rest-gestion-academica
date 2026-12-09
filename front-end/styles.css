@@ -1285,12 +1285,15 @@ body {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     box-shadow: var(--shadow);
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
-  .data-table tbody tr:hover {
-    background: var(--surface);
+  .data-table tbody tr.expandable-row:hover {
+    border-color: var(--primary);
   }
 
   .data-table tbody tr.row--grade-low {
@@ -1299,11 +1302,67 @@ body {
     border-color: var(--danger-border);
   }
 
-  .data-table tbody tr td:first-child {
-    padding-top: 2px;
+  /* Indicador visual desplegable (chevron) */
+  .data-table tbody tr.expandable-row::after {
+    content: "▾";
+    position: absolute;
+    top: 13px;
+    right: 14px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    transition: transform 0.2s ease, color 0.15s ease;
+  }
+
+  .data-table tbody tr.expandable-row.is-expanded::after {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+
+  /* Estado reducido por defecto: solo muestra resumen principal y badge */
+  .data-table tbody tr.expandable-row td {
+    display: none;
+  }
+
+  .data-table tbody tr.expandable-row td.card-summary-main {
+    display: block;
+    padding: 0 26px 4px 0;
+    border-bottom: none;
+    text-align: left;
+    font-size: 0.96rem;
+  }
+
+  .data-table tbody tr.expandable-row td.card-summary-main::before {
+    content: none;
+  }
+
+  .data-table tbody tr.expandable-row td.card-summary-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0 0;
+    border-bottom: none;
+  }
+
+  /* Estado expandido al hacer clic: muestra toda la información */
+  .data-table tbody tr.expandable-row.is-expanded td {
+    display: flex;
+  }
+
+  .data-table tbody tr.expandable-row.is-expanded td.card-summary-main {
+    display: block;
     padding-bottom: 10px;
+    margin-bottom: 4px;
     border-bottom: 1px solid var(--border);
-    font-size: 0.94rem;
+  }
+
+  .data-table tbody tr.expandable-row.is-expanded td.card-summary-badge {
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .data-table tbody tr.expandable-row.is-expanded td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
   }
 
   .data-table tbody tr.row--grade-low td:first-child {

@@ -209,11 +209,11 @@ const UI = (() => {
         const nextActionLabel = isActive ? "Desactivar" : "Activar";
 
         return `
-          <tr>
-            <td data-label="Documento"><strong>${escapeHtml(aprendiz.documento)}</strong></td>
-            <td data-label="Nombre completo">${escapeHtml(getFullName(aprendiz))}</td>
+          <tr class="expandable-row">
+            <td data-label="Documento">${escapeHtml(aprendiz.documento)}</td>
+            <td data-label="Nombre completo" class="card-summary-main"><strong>${escapeHtml(getFullName(aprendiz))}</strong></td>
             <td data-label="Ciudad">${escapeHtml(aprendiz.ciudad)}</td>
-            <td data-label="Estado actual">
+            <td data-label="Estado actual" class="card-summary-badge">
               <span class="status-badge ${badgeClass}">${escapeHtml(aprendiz.estado)}</span>
             </td>
             <td data-label="Acciones" class="col-actions">
@@ -282,11 +282,11 @@ const UI = (() => {
           const instructor = instructorMap.get(String(curso.instructorId));
 
           return `
-            <tr>
-              <td data-label="Curso"><strong>${escapeHtml(curso.nombre)}</strong></td>
+            <tr class="expandable-row">
+              <td data-label="Curso" class="card-summary-main"><strong>${escapeHtml(curso.nombre)}</strong></td>
               <td data-label="Descripción">${escapeHtml(curso.descripcion)}</td>
               <td data-label="Instructor">${escapeHtml(instructor ? getFullName(instructor) : "Por definir")}</td>
-              <td data-label="Intensidad horaria"><strong>${escapeHtml(curso.horas)} horas</strong></td>
+              <td data-label="Intensidad horaria" class="card-summary-badge"><strong>${escapeHtml(curso.horas)} horas</strong></td>
               <td data-label="Estado"><span class="status-badge status-badge--active">${escapeHtml(curso.estado || "Disponible")}</span></td>
             </tr>
           `;
@@ -342,12 +342,12 @@ const UI = (() => {
           m.estado === "Retirado" ? "status-badge--inactive" : "status-badge--confirmed";
 
         return `
-          <tr>
+          <tr class="expandable-row">
             <td data-label="ID">#${escapeHtml(m.id)}</td>
-            <td data-label="Aprendiz">${escapeHtml(aprendiz ? getFullName(aprendiz) : `Aprendiz #${m.aprendizId}`)}</td>
+            <td data-label="Aprendiz" class="card-summary-main"><strong>${escapeHtml(aprendiz ? getFullName(aprendiz) : `Aprendiz #${m.aprendizId}`)}</strong></td>
             <td data-label="Curso">${escapeHtml(curso ? curso.nombre : `Curso #${m.cursoId}`)}</td>
             <td data-label="Fecha">${escapeHtml(m.fechaMatricula)}</td>
-            <td data-label="Estado"><span class="status-badge ${estadoBadge}">${escapeHtml(m.estado || "Matriculado")}</span></td>
+            <td data-label="Estado" class="card-summary-badge"><span class="status-badge ${estadoBadge}">${escapeHtml(m.estado || "Matriculado")}</span></td>
           </tr>
         `;
       })
@@ -375,11 +375,11 @@ const UI = (() => {
         const isLow = notaNum < 3.0;
 
         return `
-          <tr class="${isLow ? "row--grade-low" : ""}">
+          <tr class="expandable-row ${isLow ? "row--grade-low" : ""}">
             <td data-label="Matrícula">#${escapeHtml(cal.matriculaId)}</td>
-            <td data-label="Aprendiz"><strong>${escapeHtml(aprendiz ? getFullName(aprendiz) : "Sin aprendiz")}</strong></td>
+            <td data-label="Aprendiz" class="card-summary-main"><strong>${escapeHtml(aprendiz ? getFullName(aprendiz) : "Sin aprendiz")}</strong></td>
             <td data-label="Curso">${escapeHtml(curso ? curso.nombre : "Sin curso")}</td>
-            <td data-label="Nota">
+            <td data-label="Nota" class="card-summary-badge">
               <span class="grade-value ${isLow ? "grade-value--low" : "grade-value--ok"}">
                 ${notaNum.toFixed(1)}
               </span>
