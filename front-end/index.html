@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión Académica — Cliente REST</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='14'>GA</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner container">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">GA</div>
+        <div>
+          <h1 class="brand__title">Sistema de Gestión Académica</h1>
+          <p class="brand__subtitle">Capa de Cliente (Frontend) • Consumo de API REST con json-server</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <div id="server-status" class="server-pill server-pill--checking" role="status">
+          <span class="server-pill__dot"></span>
+          <span id="server-status-text">Verificando servidor...</span>
+        </div>
+        <button
+          id="btn-theme-toggle"
+          class="btn btn--secondary btn--sm theme-toggle"
+          type="button"
+          aria-pressed="false"
+          title="Activar modo nocturno"
+        >
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+        <button id="btn-refresh-all" class="btn btn--secondary btn--sm" type="button">
+          ↻ Recargar datos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Retroalimentación dinámica de protocolo HTTP (Fase 3) -->
+    <section id="http-feedback-banner" class="http-banner http-banner--info" role="status" aria-live="polite">
+      <div class="http-banner__content">
+        <span id="http-feedback-badge" class="http-badge http-badge--info">HTTP</span>
+        <div>
+          <strong id="http-feedback-title">Listo para operar</strong>
+          <p id="http-feedback-message">Conectando con la API REST en http://localhost:3000...</p>
+        </div>
+      </div>
+      <span id="http-feedback-meta" class="http-banner__meta"></span>
+    </section>
+
+    <!-- Resumen de métricas -->
+    <section class="stats-grid" aria-label="Resumen general">
+      <article class="stat-card">
+        <span class="stat-card__label">Aprendices</span>
+        <strong id="stat-aprendices" class="stat-card__value">0</strong>
+        <span id="stat-aprendices-sub" class="stat-card__sub">0 activos</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__label">Oferta Académica</span>
+        <strong id="stat-cursos" class="stat-card__value">0</strong>
+        <span id="stat-programas-sub" class="stat-card__sub">0 programas</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__label">Matrículas</span>
+        <strong id="stat-matriculas" class="stat-card__value">0</strong>
+        <span class="stat-card__sub">Registros en db.json</span>
+      </article>
+      <article class="stat-card stat-card--alert">
+        <span class="stat-card__label">Notas &lt; 3.0</span>
+        <strong id="stat-notas-bajas" class="stat-card__value">0</strong>
+        <span id="stat-notas-sub" class="stat-card__sub">de 0 calificaciones</span>
+      </article>
+    </section>
+
+    <!-- Navegación por módulos -->
+    <nav class="tabs" aria-label="Módulos del sistema">
+      <button class="tab-btn is-active" data-tab="aprendices" type="button">1. Gestión de Aprendices</button>
+      <button class="tab-btn" data-tab="oferta" type="button">2. Oferta Académica</button>
+      <button class="tab-btn" data-tab="matriculas" type="button">3. Proceso de Matrícula</button>
+      <button class="tab-btn" data-tab="calificaciones" type="button">4. Historial de Notas</button>
+      <button class="tab-btn" data-tab="protocolo" type="button">5. Protocolo HTTP y Error 404</button>
+    </nav>
+
+    <!-- MÓDULO 1: GESTIÓN DE APRENDICES (GET, POST, PATCH, DELETE) -->
+    <section id="tab-aprendices" class="tab-panel is-active">
+      <div class="module-grid module-grid--aprendices">
+        <!-- Formulario Registro de Aprendices (POST) -->
+        <article class="card">
+          <div class="card__header">
+            <h2>Registrar Aprendiz</h2>
+            <span class="method-tag method-tag--post">POST /aprendices</span>
+          </div>
+          <p class="card__description">
+            Valida automáticamente que el número de documento no esté duplicado antes de enviar la petición al servidor.
+          </p>
+
+          <div id="aprendiz-form-alert" class="inline-alert hidden" role="alert"></div>
+
+          <form id="form-aprendiz" class="form" novalidate>
+            <div class="form__group">
+              <label for="aprendiz-documento">Número de documento *</label>
+              <input id="aprendiz-documento" name="documento" type="text" inputmode="numeric" placeholder="Ej. 1009876543" required />
+              <span class="field-error" data-error-for="aprendiz-documento"></span>
+            </div>
+
+            <div class="form__row">
+              <div class="form__group">
+                <label for="aprendiz-nombres">Nombres *</label>
+                <input id="aprendiz-nombres" name="nombres" type="text" placeholder="Ej. Laura Sofía" required />
+                <span class="field-error" data-error-for="aprendiz-nombres"></span>
+              </div>
+              <div class="form__group">
+                <label for="aprendiz-apellidos">Apellidos *</label>
+                <input id="aprendiz-apellidos" name="apellidos" type="text" placeholder="Ej. Castro Cerón" required />
+                <span class="field-error" data-error-for="aprendiz-apellidos"></span>
+              </div>
+            </div>
+
+            <div class="form__group">
+              <label for="aprendiz-correo">Correo electrónico *</label>
+              <input id="aprendiz-correo" name="correo" type="email" placeholder="Ej. laura.castro@example.com" required />
+              <span class="field-error" data-error-for="aprendiz-correo"></span>
+            </div>
+
+            <div class="form__row">
+              <div class="form__group">
+                <label for="aprendiz-telefono">Teléfono *</label>
+                <input id="aprendiz-telefono" name="telefono" type="tel" inputmode="numeric" placeholder="Ej. 3001112233" required />
+                <span class="field-error" data-error-for="aprendiz-telefono"></span>
+              </div>
+              <div class="form__group">
+                <label for="aprendiz-fecha">Fecha de nacimiento *</label>
+                <input id="aprendiz-fecha" name="fechaNacimiento" type="date" required />
+                <span class="field-error" data-error-for="aprendiz-fecha"></span>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <div class="form__group">
+                <label for="aprendiz-ciudad">Ciudad *</label>
+                <input id="aprendiz-ciudad" name="ciudad" type="text" placeholder="Ej. Neiva" required />
+                <span class="field-error" data-error-for="aprendiz-ciudad"></span>
+              </div>
+              <div class="form__group">
+                <label for="aprendiz-estado">Estado inicial *</label>
+                <select id="aprendiz-estado" name="estado" required>
+                  <option value="Activo" selected>Activo</option>
+                  <option value="Inactivo">Inactivo</option>
+                </select>
+                <span class="field-error" data-error-for="aprendiz-estado"></span>
+              </div>
+            </div>
+
+            <button class="btn btn--primary btn--full" type="submit">
+              Registrar aprendiz
+            </button>
+          </form>
+        </article>
+
+        <!-- Listado de Aprendices (GET, PATCH, DELETE) -->
+        <article class="card">
+          <div class="card__header">
+            <div>
+              <h2>Listado de Aprendices</h2>
+              <p class="card__subtitle">Consulta, actualización de estado y eliminación con confirmación.</p>
+            </div>
+            <div class="method-tags">
+              <span class="method-tag method-tag--get">GET</span>
+              <span class="method-tag method-tag--patch">PATCH</span>
+              <span class="method-tag method-tag--delete">DELETE</span>
+            </div>
+          </div>
+
+          <div class="table-toolbar">
+            <input
+              id="search-aprendices"
+              class="search-input"
+              type="search"
+              placeholder="Buscar por documento, nombre o ciudad..."
+              aria-label="Buscar aprendices"
+            />
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Nombre completo</th>
+                  <th>Ciudad</th>
+                  <th>Estado actual</th>
+                  <th class="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-aprendices">
+                <tr>
+                  <td colspan="5" class="empty-cell">Cargando aprendices...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: OFERTA ACADÉMICA (GET programas, cursos, instructores) -->
+    <section id="tab-oferta" class="tab-panel">
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <h2>Programas de Formación</h2>
+            <p class="card__subtitle">Programas disponibles con su nivel de formación y duración.</p>
+          </div>
+          <span class="method-tag method-tag--get">GET /programas</span>
+        </div>
+        <div id="grid-programas" class="programs-grid">
+          <p class="empty-cell">Cargando programas...</p>
+        </div>
+      </article>
+
+      <article class="card mt-20">
+        <div class="card__header">
+          <div>
+            <h2>Cursos Disponibles</h2>
+            <p class="card__subtitle">Catálogo de cursos con intensidad horaria, descripción e instructor asignado.</p>
+          </div>
+          <span class="method-tag method-tag--get">GET /cursos</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>Descripción</th>
+                <th>Instructor</th>
+                <th>Intensidad horaria</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cursos">
+              <tr>
+                <td colspan="5" class="empty-cell">Cargando cursos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- MÓDULO 3: PROCESO DE MATRÍCULA (POST matriculas + listado GET) -->
+    <section id="tab-matriculas" class="tab-panel">
+      <div class="module-grid module-grid--aprendices">
+        <article class="card">
+          <div class="card__header">
+            <h2>Registrar Matrícula</h2>
+            <span class="method-tag method-tag--post">POST /matriculas</span>
+          </div>
+          <p class="card__description">
+            Las listas desplegables se alimentan dinámicamente desde las colecciones de aprendices y cursos del servidor.
+          </p>
+
+          <div id="matricula-form-alert" class="inline-alert hidden" role="alert"></div>
+
+          <form id="form-matricula" class="form" novalidate>
+            <div class="form__group">
+              <label for="matricula-aprendiz">Seleccionar Aprendiz *</label>
+              <select id="matricula-aprendiz" name="aprendizId" required>
+                <option value="">-- Seleccione un aprendiz --</option>
+              </select>
+              <span class="field-error" data-error-for="matricula-aprendiz"></span>
+            </div>
+
+            <div class="form__group">
+              <label for="matricula-curso">Seleccionar Curso *</label>
+              <select id="matricula-curso" name="cursoId" required>
+                <option value="">-- Seleccione un curso --</option>
+              </select>
+              <span class="field-error" data-error-for="matricula-curso"></span>
+            </div>
+
+            <div class="form__group">
+              <label for="matricula-fecha">Fecha de matrícula *</label>
+              <input id="matricula-fecha" name="fechaMatricula" type="date" required />
+              <span class="field-error" data-error-for="matricula-fecha"></span>
+            </div>
+
+            <button class="btn btn--primary btn--full" type="submit">
+              Registrar matrícula
+            </button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <div>
+              <h2>Matrículas Registradas</h2>
+              <p class="card__subtitle">Historial actualizado en tiempo real con el archivo db.json.</p>
+            </div>
+            <span class="method-tag method-tag--get">GET /matriculas</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Aprendiz</th>
+                  <th>Curso</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-matriculas">
+                <tr>
+                  <td colspan="5" class="empty-cell">Cargando matrículas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: HISTORIAL DE NOTAS (GET calificaciones) -->
+    <section id="tab-calificaciones" class="tab-panel">
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <h2>Historial de Calificaciones</h2>
+            <p class="card__subtitle">
+              Las calificaciones inferiores a <strong>3.0</strong> se resaltan visualmente para atención prioritaria.
+            </p>
+          </div>
+          <span class="method-tag method-tag--get">GET /calificaciones</span>
+        </div>
+
+        <div class="legend">
+          <span class="legend__item">
+            <span class="legend__swatch legend__swatch--ok"></span> Nota aprobatoria (≥ 3.0)
+          </span>
+          <span class="legend__item">
+            <span class="legend__swatch legend__swatch--low"></span> Alerta: Nota inferior a 3.0
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Matrícula</th>
+                <th>Aprendiz</th>
+                <th>Curso</th>
+                <th>Nota</th>
+                <th>Resultado</th>
+                <th>Observación</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-calificaciones">
+              <tr>
+                <td colspan="7" class="empty-cell">Cargando calificaciones...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- MÓDULO 5: PROTOCOLO HTTP Y PRUEBA CONTROLADA 404 (Fase 3) -->
+    <section id="tab-protocolo" class="tab-panel">
+      <div class="module-grid">
+        <article class="card">
+          <div class="card__header">
+            <h2>Simulación Controlada de Error 404</h2>
+            <span class="method-tag method-tag--delete">GET 404 Not Found</span>
+          </div>
+          <p class="card__description">
+            Ejecuta una petición hacia un recurso inexistente para verificar que el cliente captura el código
+            <strong>404 Not Found</strong> y presenta una alerta amigable sin bloquear la aplicación.
+          </p>
+
+          <form id="form-test-404" class="form">
+            <div class="form__group">
+              <label for="test404-coleccion">Colección destino</label>
+              <select id="test404-coleccion">
+                <option value="aprendices">aprendices</option>
+                <option value="cursos">cursos</option>
+                <option value="programas">programas</option>
+                <option value="matriculas">matriculas</option>
+                <option value="calificaciones">calificaciones</option>
+              </select>
+            </div>
+
+            <div class="form__group">
+              <label for="test404-id">ID inexistente a consultar</label>
+              <input id="test404-id" type="text" value="999999" required />
+            </div>
+
+            <button id="btn-test-404" class="btn btn--danger btn--full" type="submit">
+              Ejecutar prueba de recurso inexistente (404)
+            </button>
+          </form>
+
+          <div id="test404-result" class="error-test-result hidden" role="alert"></div>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <div>
+              <h2>Registro de Peticiones HTTP</h2>
+              <p class="card__subtitle">Monitor en vivo de códigos de respuesta devueltos por json-server.</p>
+            </div>
+            <button id="btn-clear-logs" class="btn btn--secondary btn--sm" type="button">Limpiar</button>
+          </div>
+          <ul id="http-log-list" class="http-log-list">
+            <li class="http-log-empty">Aún no se han registrado peticiones.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de confirmación para eliminación (DELETE) -->
+  <div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal__backdrop" data-close-modal="true"></div>
+    <div class="modal__dialog">
+      <h3 id="delete-modal-title">Confirmar eliminación</h3>
+      <p id="delete-modal-message">¿Está seguro de que desea eliminar este aprendiz?</p>
+      <div class="modal__actions">
+        <button id="btn-cancel-delete" class="btn btn--secondary" type="button">Cancelar</button>
+        <button id="btn-confirm-delete" class="btn btn--danger" type="button">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Separación estricta de capas JavaScript: Servicios API -> Renderizado UI -> Controlador App -->
+  <script defer src="api.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
