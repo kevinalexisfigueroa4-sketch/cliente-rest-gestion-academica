@@ -379,11 +379,9 @@ const App = (() => {
       syncViews();
       form.reset();
       setDefaultMatriculaDate();
-      UI.showInlineAlert(
-        "matricula-form-alert",
-        `Matrícula creada correctamente (HTTP ${res.status} ${res.statusText}).`,
-        "success"
-      );
+      UI.clearFormErrors(form);
+      UI.hideInlineAlert("matricula-form-alert");
+      UI.setMatriculaFormOpen(false);
     }
   }
 
@@ -412,7 +410,9 @@ const App = (() => {
         buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
         panels.forEach((p) => p.classList.toggle("is-active", p.id === `tab-${target}`));
         UI.setActiveViewTitle(btn.dataset.title || btn.textContent.trim());
-        UI.setSidebarOpen(false);
+        if (window.innerWidth <= 960) {
+          UI.setSidebarOpen(false);
+        }
       });
     });
   }
@@ -424,9 +424,14 @@ const App = (() => {
 
     if (menuBtn) {
       menuBtn.addEventListener("click", () => {
-        const sidebar = document.getElementById("sidebar");
-        const willOpen = sidebar ? !sidebar.classList.contains("is-open") : true;
-        UI.setSidebarOpen(willOpen);
+        if (window.innerWidth > 960) {
+          const isCollapsed = document.body.classList.contains("sidebar-collapsed");
+          UI.setSidebarOpen(isCollapsed);
+        } else {
+          const sidebar = document.getElementById("sidebar");
+          const willOpen = sidebar ? !sidebar.classList.contains("is-open") : true;
+          UI.setSidebarOpen(willOpen);
+        }
       });
     }
     if (closeBtn) {
@@ -487,7 +492,31 @@ const App = (() => {
     });
 
     formAprendiz.addEventListener("submit", handleCreateAprendiz);
-    document.getElementById("form-matricula").addEventListener("submit", handleCreateMatricula);
+
+    // Menú/panel desplegable para registrar matrícula
+    const btnToggleMatricula = document.getElementById("btn-toggle-matricula-form");
+    const btnCloseMatricula = document.getElementById("btn-close-matricula-form");
+    const btnCancelMatricula = document.getElementById("btn-cancel-matricula-form");
+    const formMatricula = document.getElementById("form-matricula");
+
+    if (btnToggleMatricula) {
+      btnToggleMatricula.addEventListener("click", () => {
+        const panel = document.getElementById("matricula-form-panel");
+        const willOpen = panel ? panel.classList.contains("hidden") : true;
+        UI.setMatriculaFormOpen(willOpen);
+      });
+    }
+
+    [btnCloseMatricula, btnCancelMatricula].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        UI.setMatriculaFormOpen(false);
+        UI.hideInlineAlert("matricula-form-alert");
+        UI.clearFormErrors(formMatricula);
+      });
+    });
+
+    formMatricula.addEventListener("submit", handleCreateMatricula);
     document.getElementById("form-test-404").addEventListener("submit", handleTest404);
     document.getElementById("btn-clear-logs").addEventListener("click", UI.clearHttpLogs);
 

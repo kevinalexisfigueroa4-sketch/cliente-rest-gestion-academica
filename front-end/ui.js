@@ -118,6 +118,16 @@ const UI = (() => {
     });
   }
 
+  function setMatriculaFormOpen(isOpen) {
+    const panel = document.getElementById("matricula-form-panel");
+    const btn = document.getElementById("btn-toggle-matricula-form");
+    if (panel) panel.classList.toggle("hidden", !isOpen);
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+      btn.textContent = isOpen ? "− Ocultar formulario" : "+ Nueva matrícula";
+    }
+  }
+
   function setAprendizFormOpen(isOpen) {
     const panel = document.getElementById("aprendiz-form-panel");
     const btn = document.getElementById("btn-toggle-aprendiz-form");
@@ -464,9 +474,18 @@ const UI = (() => {
     const sidebar = document.getElementById("sidebar");
     const backdrop = document.getElementById("sidebar-backdrop");
     const menuBtn = document.getElementById("btn-menu-toggle");
+    const isDesktop = window.innerWidth > 960;
 
-    if (sidebar) sidebar.classList.toggle("is-open", isOpen);
-    if (backdrop) backdrop.classList.toggle("hidden", !isOpen);
+    if (isDesktop) {
+      document.body.classList.toggle("sidebar-collapsed", !isOpen);
+      if (sidebar) sidebar.classList.remove("is-open");
+      if (backdrop) backdrop.classList.add("hidden");
+    } else {
+      document.body.classList.remove("sidebar-collapsed");
+      if (sidebar) sidebar.classList.toggle("is-open", isOpen);
+      if (backdrop) backdrop.classList.toggle("hidden", !isOpen);
+    }
+
     if (menuBtn) menuBtn.setAttribute("aria-expanded", String(isOpen));
   }
 
@@ -489,6 +508,7 @@ const UI = (() => {
     showHttpFeedback,
     hideHttpToast,
     setAprendizFormOpen,
+    setMatriculaFormOpen,
     clearHttpLogs,
     showInlineAlert,
     hideInlineAlert,

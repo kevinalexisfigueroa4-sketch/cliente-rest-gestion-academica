@@ -18,37 +18,29 @@
       <div class="sidebar__header">
         <div class="brand">
           <div class="brand__logo" aria-hidden="true">GA</div>
-          <div>
-            <h1 class="brand__title">Gestión Académica</h1>
-            <p class="brand__subtitle">Cliente REST • json-server</p>
-          </div>
+          <h1 class="brand__title">Gestión Académica</h1>
         </div>
-        <button id="btn-sidebar-close" class="icon-btn sidebar__close" type="button" aria-label="Cerrar menú">
+        <button id="btn-sidebar-close" class="icon-btn sidebar__close" type="button" aria-label="Ocultar menú lateral" title="Ocultar menú">
           ✕
         </button>
       </div>
 
       <nav class="sidebar__nav" aria-label="Módulos del sistema">
-        <span class="sidebar__section-label">Módulos</span>
+        <span class="sidebar__section-label">Navegación</span>
         <button class="tab-btn is-active" data-tab="aprendices" data-title="Gestión de Aprendices" type="button">
-          <span class="tab-btn__icon" aria-hidden="true">👥</span>
-          <span>1. Gestión de Aprendices</span>
+          Gestión de Aprendices
         </button>
         <button class="tab-btn" data-tab="oferta" data-title="Oferta Académica" type="button">
-          <span class="tab-btn__icon" aria-hidden="true">📚</span>
-          <span>2. Oferta Académica</span>
+          Oferta Académica
         </button>
         <button class="tab-btn" data-tab="matriculas" data-title="Proceso de Matrícula" type="button">
-          <span class="tab-btn__icon" aria-hidden="true">📝</span>
-          <span>3. Proceso de Matrícula</span>
+          Proceso de Matrícula
         </button>
         <button class="tab-btn" data-tab="calificaciones" data-title="Historial de Notas" type="button">
-          <span class="tab-btn__icon" aria-hidden="true">📊</span>
-          <span>4. Historial de Notas</span>
+          Historial de Notas
         </button>
-        <button class="tab-btn" data-tab="protocolo" data-title="Protocolo HTTP y Error 404" type="button">
-          <span class="tab-btn__icon" aria-hidden="true">🌐</span>
-          <span>5. Protocolo HTTP y 404</span>
+        <button class="tab-btn" data-tab="protocolo" data-title="Protocolo HTTP y 404" type="button">
+          Protocolo HTTP y 404
         </button>
       </nav>
 
@@ -65,13 +57,10 @@
       <header class="topbar">
         <div class="topbar__inner">
           <div class="topbar__left">
-            <button id="btn-menu-toggle" class="icon-btn topbar__menu-btn" type="button" aria-label="Abrir menú lateral" aria-expanded="false">
+            <button id="btn-menu-toggle" class="icon-btn topbar__menu-btn" type="button" aria-label="Mostrar menú lateral" aria-expanded="false" title="Mostrar menú">
               ☰
             </button>
-            <div>
-              <h2 id="current-view-title" class="topbar__view-title">Gestión de Aprendices</h2>
-              <p class="topbar__view-sub">Capa de Cliente (Frontend) • Separación de capas</p>
-            </div>
+            <h2 id="current-view-title" class="topbar__view-title">Gestión de Aprendices</h2>
           </div>
 
           <div class="topbar__actions">
@@ -127,7 +116,7 @@
         <div class="card__header">
           <div>
             <h2>Listado de Aprendices</h2>
-            <p class="card__subtitle">Consulta, registro desplegable, cambio de estado y eliminación con confirmación.</p>
+            <p class="card__subtitle">Administra los aprendices registrados, cambia su estado o añade nuevos registros.</p>
           </div>
           <div class="card__header-actions">
             <button
@@ -147,7 +136,7 @@
           <div class="collapsible-panel__header">
             <div>
               <h3>Nuevo Aprendiz</h3>
-              <p class="card__subtitle">Valida campos y documento único antes de enviar <code>POST /aprendices</code>.</p>
+              <p class="card__subtitle">Completa los datos para registrar un nuevo aprendiz.</p>
             </div>
             <button id="btn-close-aprendiz-form" class="icon-btn icon-btn--sm" type="button" aria-label="Cerrar formulario">
               ✕
@@ -292,19 +281,40 @@
 
     <!-- MÓDULO 3: PROCESO DE MATRÍCULA (POST matriculas + listado GET) -->
     <section id="tab-matriculas" class="tab-panel">
-      <div class="module-grid module-grid--aprendices">
-        <article class="card">
-          <div class="card__header">
-            <h2>Registrar Matrícula</h2>
-            <span class="method-tag method-tag--post">POST /matriculas</span>
+      <article class="card">
+        <div class="card__header">
+          <div>
+            <h2>Matrículas Registradas</h2>
+            <p class="card__subtitle">Consulta todas las matrículas activas o registra una nueva inscripción.</p>
           </div>
-          <p class="card__description">
-            Las listas desplegables se alimentan dinámicamente desde las colecciones de aprendices y cursos del servidor.
-          </p>
+          <div class="card__header-actions">
+            <button
+              id="btn-toggle-matricula-form"
+              class="btn btn--primary btn--sm"
+              type="button"
+              aria-expanded="false"
+              aria-controls="matricula-form-panel"
+            >
+              + Nueva matrícula
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel desplegable para registrar matrícula -->
+        <div id="matricula-form-panel" class="collapsible-panel hidden">
+          <div class="collapsible-panel__header">
+            <div>
+              <h3>Registrar Matrícula</h3>
+              <p class="card__subtitle">Selecciona un aprendiz activo y el curso al que deseas inscribirlo.</p>
+            </div>
+            <button id="btn-close-matricula-form" class="icon-btn icon-btn--sm" type="button" aria-label="Cerrar formulario">
+              ✕
+            </button>
+          </div>
 
           <div id="matricula-form-alert" class="inline-alert hidden" role="alert"></div>
 
-          <form id="form-matricula" class="form" novalidate>
+          <form id="form-matricula" class="form form--grid" novalidate>
             <div class="form__group">
               <label for="matricula-aprendiz">Seleccionar Aprendiz *</label>
               <select id="matricula-aprendiz" name="aprendizId" required>
@@ -327,40 +337,32 @@
               <span class="field-error" data-error-for="matricula-fecha"></span>
             </div>
 
-            <button class="btn btn--primary btn--full" type="submit">
-              Registrar matrícula
-            </button>
-          </form>
-        </article>
-
-        <article class="card">
-          <div class="card__header">
-            <div>
-              <h2>Matrículas Registradas</h2>
-              <p class="card__subtitle">Historial actualizado en tiempo real con el archivo db.json.</p>
+            <div class="form__actions">
+              <button id="btn-cancel-matricula-form" class="btn btn--secondary" type="button">Cancelar</button>
+              <button class="btn btn--primary" type="submit">Guardar matrícula</button>
             </div>
-            <span class="method-tag method-tag--get">GET /matriculas</span>
-          </div>
-          <div class="table-wrapper">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Aprendiz</th>
-                  <th>Curso</th>
-                  <th>Fecha</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-matriculas">
-                <tr>
-                  <td colspan="5" class="empty-cell">Cargando matrículas...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-      </div>
+          </form>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Aprendiz</th>
+                <th>Curso</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-matriculas">
+              <tr>
+                <td colspan="5" class="empty-cell">Cargando matrículas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
     </section>
 
     <!-- MÓDULO 4: HISTORIAL DE NOTAS (GET calificaciones) -->
